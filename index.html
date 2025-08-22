@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>บันทึกข้อมูลการชำระเงิน</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Sarabun', sans-serif;
+        }
+        .payment-option {
+            transition: all 0.3s ease;
+        }
+        .payment-option:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+        .payment-option.selected {
+            border-color: #3b82f6;
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+        }
+        .upload-area {
+            transition: all 0.3s ease;
+        }
+        .upload-area:hover {
+            border-color: #3b82f6;
+            background-color: #f8fafc;
+        }
+        .upload-area.dragover {
+            border-color: #3b82f6;
+            background-color: #eff6ff;
+        }
+        /* Style for invalid input fields */
+        .input-error {
+            border-color: #ef4444; /* red-500 */
+            ring-color: #ef4444;
+        }
+        /* Loading spinner for button */
+        .spinner {
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #3498db;
+            border-radius: 50%;
+            width: 16px;
+            height: 16px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen py-8">
+    <div class="max-w-2xl mx-auto px-4">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <div class="mb-6">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/1/15/Wny-logo.png" 
+                     alt="โลโก้โรงเรียนวัฒนาวิทยาลัย" 
+                     class="w-32 h-24 mx-auto shadow-lg object-contain"
+                     onerror="this.src='https://placehold.co/128x96/e0e0e0/ffffff?text=Logo'; this.alt='โลโก้ไม่สามารถโหลดได้';">
+            </div>
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">บันทึกข้อมูลการชำระเงิน</h1>
+            <div class="bg-gradient-to-r from-red-50 to-yellow-50 border border-red-200 rounded-xl p-6 mt-4">
+                <h2 class="text-xl font-semibold text-red-800 mb-3">โครงการภาษาและวัฒนธรรมจีน</h2>
+                <div class="text-gray-700 space-y-2">
+                    <p class="flex items-center justify-center">
+                        <svg class="w-5 h-5 mr-2 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3a4 4 0 118 0v4m-4 8a4 4 0 11-8 0v-1a4 4 0 014-4h4a4 4 0 014 4v1a4 4 0 11-8 0z"></path></svg>
+                        <strong>ระหว่างวันที่ 20 มีนาคม ถึง 4 เมษายน 2569</strong>
+                    </p>
+                    <p class="flex items-center justify-center">
+                        <svg class="w-5 h-5 mr-2 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                        <strong>มหาวิทยาลัยครูฮาร์บิน เมืองฮาร์บิน มณฑลเฮย์หลงเจียง</strong>
+                    </p>
+                    <p class="flex items-center justify-center">
+                        <svg class="w-5 h-5 mr-2 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <strong>สาธารณรัฐประชาชนจีน</strong>
+                    </p>
+                </div>
+            </div>
+            <p class="text-gray-600 mt-4">กรุณากรอกข้อมูลและเลือกรูปแบบการชำระเงิน</p>
+        </div>
+
+        <!-- Main Form -->
+        <div class="bg-white rounded-2xl shadow-xl p-8">
+            <form id="paymentForm" novalidate>
+                <!-- Personal Info -->
+                <div class="mb-8">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-6 flex items-center">
+                        <svg class="w-6 h-6 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                        ข้อมูลส่วนตัว
+                    </h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="fullName" class="block text-sm font-medium text-gray-700 mb-2">ชื่อ-นามสกุล</label>
+                            <input type="text" id="fullName" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200" placeholder="กรอกชื่อ-นามสกุล">
+                        </div>
+                        <div>
+                            <label for="grade" class="block text-sm font-medium text-gray-700 mb-2">ชั้น</label>
+                            <input type="text" id="grade" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200" placeholder="เช่น ม.6/1">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label for="studentNumber" class="block text-sm font-medium text-gray-700 mb-2">เลขที่</label>
+                            <input type="number" id="studentNumber" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200" placeholder="กรอกเลขที่">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Options -->
+                <div class="mb-8">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-6 flex items-center">
+                        <svg class="w-6 h-6 mr-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path></svg>
+                        เลือกรูปแบบการชำระเงิน
+                    </h2>
+                    <div class="space-y-4">
+                        <!-- Option 1 -->
+                        <div class="payment-option border-2 border-gray-200 rounded-xl">
+                            <label for="payment1" class="p-6 cursor-pointer flex items-center">
+                                <input type="radio" id="payment1" name="paymentType" value="1" class="w-5 h-5 text-blue-600">
+                                <div class="ml-4 flex-1">
+                                    <div class="flex justify-between items-center">
+                                        <h3 class="text-lg font-semibold text-gray-800">ครั้งที่ 1</h3>
+                                        <span class="text-2xl font-bold text-green-600">15,000 บาท</span>
+                                    </div>
+                                    <p class="text-gray-600 mt-1">ชำระภายในวันที่ 30 กันยายน 2568</p>
+                                </div>
+                            </label>
+                        </div>
+                        <!-- Option 2 -->
+                        <div class="payment-option border-2 border-gray-200 rounded-xl">
+                            <label for="payment2" class="p-6 cursor-pointer flex items-center">
+                                <input type="radio" id="payment2" name="paymentType" value="2" class="w-5 h-5 text-blue-600">
+                                <div class="ml-4 flex-1">
+                                    <div class="flex justify-between items-center">
+                                        <h3 class="text-lg font-semibold text-gray-800">ครั้งที่ 2</h3>
+                                        <span class="text-2xl font-bold text-green-600">21,900 บาท</span>
+                                    </div>
+                                    <p class="text-gray-600 mt-1">ชำระภายในวันที่ 15 มกราคม 2569</p>
+                                </div>
+                            </label>
+                        </div>
+                        <!-- Option 3 -->
+                        <div class="payment-option border-2 border-gray-200 rounded-xl">
+                            <label for="payment3" class="p-6 cursor-pointer flex items-center">
+                                <input type="radio" id="payment3" name="paymentType" value="3" class="w-5 h-5 text-blue-600">
+                                <div class="ml-4 flex-1">
+                                    <div class="flex justify-between items-center">
+                                        <h3 class="text-lg font-semibold text-gray-800">ชำระเต็มจำนวน</h3>
+                                        <span class="text-2xl font-bold text-blue-600">36,900 บาท</span>
+                                    </div>
+                                    <p class="text-gray-600 mt-1">ไม่ต้องการแบ่งชำระ</p>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slip Upload -->
+                <div class="mb-8">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-6 flex items-center">
+                        <svg class="w-6 h-6 mr-2 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+                        อัพโหลดสลิปโอนเงิน
+                    </h2>
+                    <div id="uploadArea" class="upload-area border-2 border-dashed border-gray-300 rounded-xl p-8 text-center cursor-pointer" onclick="document.getElementById('slipFile').click()">
+                        <svg class="w-12 h-12 mx-auto text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+                        <p class="text-lg font-medium text-gray-700 mb-2">คลิกเพื่อเลือกไฟล์ หรือลากไฟล์มาวางที่นี่</p>
+                        <p class="text-sm text-gray-500">รองรับไฟล์ JPG, PNG, PDF (ขนาดไม่เกิน 5MB)</p>
+                        <input type="file" id="slipFile" accept="image/*,.pdf" class="hidden">
+                        <div id="filePreview" class="mt-4 hidden"></div>
+                    </div>
+                </div>
+                
+                <!-- Error Messages -->
+                <div id="errorMessages" class="text-center mb-6 text-red-600 font-medium"></div>
+
+                <!-- Submit Button -->
+                <div class="text-center">
+                    <button id="submitButton" type="submit" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold py-4 px-8 rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-200 flex items-center justify-center w-full md:w-auto mx-auto">
+                        <span id="buttonText">
+                            <svg class="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            บันทึกข้อมูลการชำระเงิน
+                        </span>
+                        <div id="buttonSpinner" class="spinner hidden"></div>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Success Modal -->
+        <div id="successModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+            <div class="bg-white rounded-2xl p-8 max-w-md mx-4 text-center">
+                <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                </div>
+                <h3 class="text-xl font-semibold text-gray-800 mb-2">บันทึกข้อมูลสำเร็จ!</h3>
+                <p class="text-gray-600 mb-6">ข้อมูลการชำระเงินของคุณได้รับการบันทึกเรียบร้อยแล้ว</p>
+                <button onclick="closeModal()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-lg transition-colors duration-200">
+                    ตกลง
+                </button>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center mt-8 py-6 border-t border-gray-200">
+            <p class="text-gray-600 font-medium">ห้องเรียนภาษาจีนโรงเรียนวังน้ำเย็นวิทยาคม</p>
+            <p class="text-gray-500 text-sm mt-1">กลุ่มสาระการเรียนรู้ภาษาต่างประเทศ</p>
+        </div>
+    </div>
+
+    <script>
+        // --- การตั้งค่า ---
+        // **สำคัญมาก** ให้นำ URL ที่ได้จากการ Deploy Google Script มาใส่ที่นี่
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyqi30dmv4QTFfif0_xozJB0Gd1i7aPvZrIsZq_WVyDO-FTNHVsfJ70bROm8g7A1O7I/exec";
+
+        // --- DOM Element References ---
+        const paymentForm = document.getElementById('paymentForm');
+        const uploadArea = document.getElementById('uploadArea');
+        const slipFileInput = document.getElementById('slipFile');
+        const filePreview = document.getElementById('filePreview');
+        const errorMessagesDiv = document.getElementById('errorMessages');
+        const successModal = document.getElementById('successModal');
+        const paymentOptions = document.querySelectorAll('input[name="paymentType"]');
+        const submitButton = document.getElementById('submitButton');
+        const buttonText = document.getElementById('buttonText');
+        const buttonSpinner = document.getElementById('buttonSpinner');
+
+
+        // --- Event Listeners ---
+        paymentOptions.forEach(radio => {
+            radio.addEventListener('change', (event) => {
+                document.querySelectorAll('.payment-option').forEach(el => {
+                    el.classList.remove('selected');
+                });
+                if (event.target.checked) {
+                    event.target.closest('.payment-option').classList.add('selected');
+                }
+            });
+        });
+
+        slipFileInput.addEventListener('change', (event) => {
+            const file = event.target.files[0];
+            if (file) {
+                displayFilePreview(file);
+            }
+        });
+
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            uploadArea.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) { e.preventDefault(); e.stopPropagation(); }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            uploadArea.addEventListener(eventName, () => uploadArea.classList.add('dragover'), false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            uploadArea.addEventListener(eventName, () => uploadArea.classList.remove('dragover'), false);
+        });
+
+        uploadArea.addEventListener('drop', (event) => {
+            const files = event.dataTransfer.files;
+            if (files.length > 0) {
+                slipFileInput.files = files;
+                displayFilePreview(files[0]);
+            }
+        }, false);
+        
+        paymentForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!validateForm()) return; // ถ้าข้อมูลไม่ถูกต้อง ให้หยุดทำงาน
+
+            // --- เริ่มกระบวนการส่งข้อมูล ---
+            setLoading(true);
+            const file = slipFileInput.files[0];
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+
+            // เมื่ออ่านไฟล์เสร็จ (แปลงเป็น base64)
+            reader.onload = () => {
+                const fileData = reader.result.split(',')[1]; // เอาเฉพาะส่วนข้อมูล base64
+                
+                const formData = {
+                    fullName: document.getElementById('fullName').value.trim(),
+                    grade: document.getElementById('grade').value.trim(),
+                    studentNumber: document.getElementById('studentNumber').value.trim(),
+                    paymentType: document.querySelector('input[name="paymentType"]:checked').value,
+                    // ข้อมูลไฟล์สำหรับส่งไปที่ Google Script
+                    fileName: file.name,
+                    mimeType: file.type,
+                    fileData: fileData 
+                };
+
+                // ส่งข้อมูลไปที่ Google Apps Script Web App
+                fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    body: JSON.stringify(formData)
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        showSuccessModal();
+                        resetForm();
+                    } else {
+                        throw new Error(data.message || 'เกิดข้อผิดพลาดในการบันทึกข้อมูล');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showError(`เกิดข้อผิดพลาด: ${error.message}`);
+                })
+                .finally(() => {
+                    setLoading(false); // สิ้นสุดการโหลด
+                });
+            };
+
+            // กรณีอ่านไฟล์ไม่สำเร็จ
+            reader.onerror = error => {
+                console.error('File reading error:', error);
+                showError('ไม่สามารถอ่านไฟล์ได้ กรุณาลองใหม่อีกครั้ง');
+                setLoading(false);
+            };
+        });
+
+        // --- Functions ---
+        function setLoading(isLoading) {
+            if (isLoading) {
+                submitButton.disabled = true;
+                buttonText.classList.add('hidden');
+                buttonSpinner.classList.remove('hidden');
+            } else {
+                submitButton.disabled = false;
+                buttonText.classList.remove('hidden');
+                buttonSpinner.classList.add('hidden');
+            }
+        }
+
+        function displayFilePreview(file) {
+            clearError();
+            const maxSize = 5 * 1024 * 1024; // 5MB
+
+            if (file.size > maxSize) {
+                showError('ไฟล์มีขนาดใหญ่เกินไป (สูงสุด 5MB)');
+                clearFile();
+                return;
+            }
+
+            filePreview.innerHTML = `
+                <div class="flex items-center justify-center bg-green-50 border border-green-200 rounded-lg p-4">
+                    <svg class="w-6 h-6 text-green-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span class="text-green-700 font-medium truncate">${file.name}</span>
+                    <button type="button" onclick="clearFile(event)" class="ml-4 text-red-500 hover:text-red-700 flex-shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+            `;
+            filePreview.classList.remove('hidden');
+        }
+
+        function clearFile(event) {
+            if(event) event.stopPropagation();
+            slipFileInput.value = '';
+            filePreview.classList.add('hidden');
+            filePreview.innerHTML = '';
+        }
+
+        function showSuccessModal() { successModal.classList.remove('hidden'); successModal.classList.add('flex'); }
+        function closeModal() { successModal.classList.add('hidden'); successModal.classList.remove('flex'); }
+        function showError(message) { errorMessagesDiv.textContent = message; }
+        function clearError() { errorMessagesDiv.textContent = ''; }
+        
+        function resetForm() {
+            paymentForm.reset();
+            document.querySelectorAll('.payment-option').forEach(el => el.classList.remove('selected'));
+            clearFile();
+            document.querySelectorAll('input').forEach(input => input.classList.remove('input-error'));
+        }
+
+        function validateForm() {
+            clearError();
+            let isValid = true;
+            
+            const requiredFields = ['fullName', 'grade', 'studentNumber'];
+            requiredFields.forEach(id => {
+                const input = document.getElementById(id);
+                input.classList.remove('input-error');
+                if (!input.value.trim()) {
+                    isValid = false;
+                    input.classList.add('input-error');
+                }
+            });
+
+            if (!isValid) {
+                 showError('กรุณากรอกข้อมูลส่วนตัวให้ครบถ้วน');
+                 return false;
+            }
+            
+            if (!document.querySelector('input[name="paymentType"]:checked')) {
+                showError('กรุณาเลือกรูปแบบการชำระเงิน');
+                return false;
+            }
+            
+            if (slipFileInput.files.length === 0) {
+                showError('กรุณาอัพโหลดสลิปโอนเงิน');
+                uploadArea.classList.add('input-error');
+                return false;
+            } else {
+                 uploadArea.classList.remove('input-error');
+            }
+
+            return true;
+        }
+    </script>
+</body>
+</html>
